@@ -330,8 +330,10 @@ func TestModsEmptyListMakesNoCall(t *testing.T) {
 	}
 }
 
+var insecureURLs = []string{"http://edge.example/a.zip", "ftp://x/a", "https://u:p@edge.example/a.zip", "https:///a", "https://:443/a.zip", "//edge/a", "a.zip", "https://%zz"}
+
 func TestCheckDownloadURLRequiresHTTPSWithoutCredentials(t *testing.T) {
-	for _, bad := range []string{"http://edge.example/a.zip", "ftp://x/a", "https://u:p@edge.example/a.zip", "https:///a", "https://:443/a.zip", "//edge/a", "a.zip", "https://%zz"} {
+	for _, bad := range insecureURLs {
 		if _, err := CheckDownloadURL(bad); !errors.Is(err, ErrInsecureURL) {
 			t.Errorf("%q: %v", bad, err)
 		}
@@ -344,10 +346,10 @@ func TestCheckDownloadURLRequiresHTTPSWithoutCredentials(t *testing.T) {
 // FuzzCheckDownloadURL holds that an accepted address is the input itself, https, with a host and no
 // credentials, and that anything else is ErrInsecureURL with an empty result.
 func FuzzCheckDownloadURL(f *testing.F) {
-	for _, s := range []string{
-		"https://edge.example/a.zip", "https://edge/open-2.0.zip", "http://edge.example/a.zip", "ftp://x/a",
-		"https://u:p@edge.example/a.zip", "https:///a", "https://:443/a.zip", "//edge/a", "a.zip", "https://%zz", "",
-	} {
+	f.Add("https://edge.example/a.zip")
+	f.Add("https://edge/open-2.0.zip")
+	f.Add("")
+	for _, s := range insecureURLs {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, link string) {

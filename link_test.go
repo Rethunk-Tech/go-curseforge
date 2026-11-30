@@ -5,6 +5,14 @@ import (
 	"testing"
 )
 
+var badLinks = []string{
+	"", "curseforge://install", "curseforge://install?addonId=1", "curseforge://install?addonId=0&fileId=2",
+	"curseforge://install?addonId=1&fileId=0",
+	"curseforge://install?addonId=-1&fileId=2", "curseforge://install?addonId=x&fileId=2",
+	"curseforge://install/../x?addonId=1&fileId=2", "curseforge://user@install?addonId=1&fileId=2",
+	"curseforge://install?addonId=1&fileId=2#f", "curseforge://other?addonId=1&fileId=2", "https://install?addonId=1&fileId=2",
+}
+
 func TestParseLink(t *testing.T) {
 	t.Parallel()
 	if ref, err := ParseLink("curseforge://install?addonId=309243&fileId=555"); err != nil || ref != (Ref{Project: 309243, File: 555}) {
@@ -13,13 +21,7 @@ func TestParseLink(t *testing.T) {
 	if ref, err := ParseLink("CurseForge://Install?addonId=1&fileId=2"); err != nil || ref != (Ref{Project: 1, File: 2}) {
 		t.Fatalf("mixed case: %+v %v", ref, err)
 	}
-	for _, bad := range []string{
-		"", "curseforge://install", "curseforge://install?addonId=1", "curseforge://install?addonId=0&fileId=2",
-		"curseforge://install?addonId=1&fileId=0",
-		"curseforge://install?addonId=-1&fileId=2", "curseforge://install?addonId=x&fileId=2",
-		"curseforge://install/../x?addonId=1&fileId=2", "curseforge://user@install?addonId=1&fileId=2",
-		"curseforge://install?addonId=1&fileId=2#f", "curseforge://other?addonId=1&fileId=2", "https://install?addonId=1&fileId=2",
-	} {
+	for _, bad := range badLinks {
 		if _, err := ParseLink(bad); err == nil {
 			t.Errorf("%q was accepted", bad)
 		}
@@ -33,17 +35,9 @@ func FuzzParseLink(f *testing.F) {
 	f.Add("curseforge://install/?addonId=309243&fileId=555")
 	f.Add("curseforge://install?fileId=555&addonId=309243")
 	f.Add("curseforge://install?addonId=309243&fileId=555&extra=1")
-	f.Add("curseforge://install")
-	f.Add("curseforge://install?addonId=1")
-	f.Add("curseforge://install?addonId=0&fileId=2")
-	f.Add("curseforge://install?addonId=-1&fileId=2")
-	f.Add("curseforge://install?addonId=x&fileId=2")
-	f.Add("curseforge://install/../x?addonId=1&fileId=2")
-	f.Add("curseforge://user@install?addonId=1&fileId=2")
-	f.Add("curseforge://install?addonId=1&fileId=2#f")
-	f.Add("curseforge://other?addonId=1&fileId=2")
-	f.Add("https://install?addonId=1&fileId=2")
-	f.Add("")
+	for _, bad := range badLinks {
+		f.Add(bad)
+	}
 	f.Fuzz(func(t *testing.T, raw string) {
 		ref, err := ParseLink(raw)
 		if err != nil {
