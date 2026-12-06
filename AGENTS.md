@@ -4,11 +4,6 @@ Package `curseforge` is a client for the CurseForge Core API (v1): search, mods,
 addresses, `curseforge://install` links, and author-site upload (`Uploader`, `NewUploader`, `AuthorFilesURL`). Mod managers and update checkers import it. It imports no consumer package
 and reads a file only to upload it (`Uploader`); caches, search merging, scoring and any wording a person reads belong to the caller.
 
-## Gate
-
-`gate` is the command. Each override in `.gate.toml` is there because a runner
-cannot resolve that check from PATH.
-
 ## Shape
 
 - `Client.do` is the single path for every API call. It refuses with `ErrNoKey` before building a request, puts the
