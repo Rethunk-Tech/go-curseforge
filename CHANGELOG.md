@@ -6,6 +6,10 @@ Notable changes to `go-curseforge`. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies updated: go-httpkit v0.3.3, go-safefs v0.10.1.
+
 ## [0.4.1] - 2026-11-21
 
 ### Changed
